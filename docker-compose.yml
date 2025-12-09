@@ -1,0 +1,30 @@
+services:
+  app:
+    image:  termwind-docker
+    container_name: termwind-docker 
+    stdin_open: true
+    tty: true
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    volumes:
+      - .:/usr/src/app
+    ports:
+      - "8000:8000" # Thêm cổng để truy cập ứng dụng Laravel từ trình duyệt
+    depends_on:
+      - rabbitmq # Đảm bảo service rabbitmq khởi động trước
+
+  rabbitmq:
+    image: rabbitmq:3.9-management
+    container_name: my-rabbitmq-v2 
+    ports:
+      - "5672:5672" # Cổng cho ứng dụng kết nối
+      - "15673:15672" # Cổng cho giao diện quản lý web
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq/
+
+volumes:
+  rabbitmq_data:
